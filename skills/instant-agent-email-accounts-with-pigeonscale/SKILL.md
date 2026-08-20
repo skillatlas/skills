@@ -12,7 +12,7 @@ metadata:
 
 Pigeonscale Mail gives an agent a real hosted mailbox that can send, receive, list, watch, and reply to normal email. Use it when the agent needs a durable email address and inbox, not just a transactional send API.
 
-Use the cloud provider for these workflows. Run the CLI as `pigeonscale ...`. If it is not installed globally, use `npx -y pigeonscale@0.0.25 ...`.
+Use the cloud provider for these workflows. Run the CLI as `pigeonscale ...`. If it is not installed globally, use `npx -y pigeonscale@0.0.26 ...`.
 
 ## When to use it
 
