@@ -2,7 +2,7 @@
 
 The comp is one SVG file. It holds the layout, the real copy, the real product photo and any exact graphics. The model never decides where things go; it styles and fills what the comp gives it.
 
-Start from `templates/comp.svg`. Copy it into the working folder and edit it there. In the commands below, `<skill>` is this skill's folder.
+Start from `templates/comp.svg`. Copy it into the working folder and edit it there. For a finished one, see `examples/wireframe/`: the copy deck, the comp written from it, and the comp rasterised as `wire.png`. In the commands below, `<skill>` is this skill's folder.
 
 ## Canvas
 
@@ -82,6 +82,7 @@ A placeholder is a grey shape with a cross through it. It tells the model "draw 
 - Number them in reading order in the prompt: top to bottom, left to right.
 - Make slots generous. On a mostly empty canvas the model misjudges small slots.
 - Keep one icon style per graphic, and say so in the prompt.
+- Panels, pills and tiles drawn in the comp come back in the same shape unless the prompt releases them. If the model should invent the containers, leave them out of the comp and describe them in the prompt.
 
 ## Exact graphics
 

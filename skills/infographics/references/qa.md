@@ -49,6 +49,7 @@ Work through all of them. Write down each failure with where it is.
 - Illustrations and props carry no invented text or numbers. Look closely at cut-aways, packaging, screens, rulers and gauges.
 - An illustration that explains the product shows it truthfully. A cut-away invents internals; check them with the user.
 - Icons share one style and colour.
+- A knot, weave, route or wiring layout is traced, not looked at: each crossing and each connection from its own crop, enlarged about four times, against the written route. See "Check the result" in `references/structure.md`.
 - No stray icons or marks.
 
 **Finish**:
@@ -75,6 +76,11 @@ Work through all of them. Write down each failure with where it is.
 | Small icons or objects at the wrong size, or piled up | Slots were too small on an empty canvas. Enlarge them, or generate the whole graphic and not a text-free plate |
 | Small text soft | Enlarge the text in the comp, or render in bands. 4K does not help |
 | Background has a visible vignette, gradient or blotches, or a colour is clearly off | Sample it first. If it is real, regenerate with the flat-background sentence from prompt 1, or on the finished-comp route. An edit did not fix this in testing |
+| Pills, panels and bars stayed geometric when a looser look was wanted | Style words do not change shapes. Regenerate with the shapes released one by one: see "Changing the look without changing the layout" in `references/prompts.md` |
+| A knot, weave or route drawn wrongly: a strand with three ends, a different knot | The structure was described, not drawn, or the wrong image was sent first. Follow `references/structure.md` |
+| One crossing the wrong way up, or one state wrong, in a drawing that is otherwise right | Thin strands and states: send the drawing back alone with that one correction. Thick rope: make another. See "Repair a near miss" in `references/structure.md` |
+| A middle step of a how-to sequence drawn the wrong way round | Pass a schematic stopped at that step: see "A step that stops partway round a turn" in `references/structure.md` |
+| A knot, weave or route correct but stiff and squared | The arrangement is the schematic's. Write shape notes on the schematic and draw as a curve the part that should curve, or pass a plain-prompt draft of the same subject as the first image: see `references/structure.md` |
 | Flat, plain result from the comp route | Improve the comp, or switch to the wireframe route |
 | Several small style slips on a dense page | Regenerate with `--effort high` |
 

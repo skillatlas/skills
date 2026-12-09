@@ -21,12 +21,19 @@ Written for Nano Banana 3 (`google/gemini-nano-banana-3`). Save each prompt as a
 | Dense page: 40 or more strings, or a table together with a chart | 2K | high | $0.11 to $0.18 |
 | Product cut-out | match the photo: 1K for a photo up to about 1200 px, else 2K | leave unset | about $0.05 |
 | Layers | 2K | high | about $0.25 |
+| Structure renders (`references/structure.md`) | 2K | leave unset | $0.06 to $0.07 each |
+
+`--effort high` multiplies the thinking: about 1,000 text and thinking tokens became 18,000 to 23,000 in the runs recorded, and a render took 90 to 200 seconds where it had taken 15 to 35. It pays when one image has many things to keep straight at once, as in the two rows above that ask for it. It does not make up for a missing input: where a route failed at normal effort for want of the right image, it failed at high effort too. For a render that can simply be run again, three at normal cost the same as one at high and give three chances.
+
+The script prints the token counts and the cost after each call. `examples/README.md` breaks the example jobs down by token, with the per-million rates used.
 
 Always pass `--aspect`. 4K costs about 2.5 times as much and does not sharpen small text; for sharper text on a tall page, render it in bands.
 
 ## 1. Wireframe to finished graphic (the default)
 
 Inputs: `wire.png`, and the product photo if it is not already in the comp.
+
+A filled-in copy of this prompt, with the wireframe it was sent with and the render it returned, is in `examples/wireframe/`.
 
 ```text
 Image 1 is a greyscale wireframe of [a feature-callout infographic for an Amazon product listing]. Produce the finished design from it.
@@ -55,6 +62,47 @@ Notes:
 - If the background must be one flat colour, say so: `The background is one flat, even colour edge to edge, with no vignette, gradient or texture.`
 - For a chart, restate the data in one sentence and add `Keep every bar and line exactly where the wireframe draws it.` Name each series' colour and line style.
 - For a table, add `Keep the table's rows, columns and alignment exactly as drawn.`
+
+## Changing the look without changing the layout
+
+The wireframe fixes where things are and how big they are. By default it also fixes their shape: a rounded panel comes back as a rounded panel and a pill as a pill. Style words alone do not change that. Asked only for an "organic, hand-made" look, the model added paper texture and a hand-drawn outline and kept every pill and panel.
+
+To get a different kind of shape on the same layout, release the shapes in so many words. `examples/look/` has both cases on one wireframe: the prompt with style words only and its render, and the prompt with the shapes released and its render.
+
+In the layout paragraph, after "match the wireframe exactly":
+
+```text
+The wireframe fixes where things are and how big they are. It does not fix what shape they are: every box, pill, circle and straight edge in it is only a position marker, to be redrawn as described below.
+```
+
+Then name each shape and what it becomes:
+
+```text
+Shapes to redraw by hand:
+- The large rounded chart panel becomes [a sheet of torn off-white handmade paper with a soft, irregular deckled edge], covering the same area.
+- The three badge pills become [three loose dry-brush strokes of darker cream (#E8DCC6), each a slightly different shape, with ragged ends], each sitting behind its text in the same place.
+- The two chart bars become [single hand-painted gouache brush strokes with rough ends]. Each stroke starts at the same left edge and ends at exactly the same right-hand position as the wireframe's bar, because the length is data.
+- Gridlines and the axis become [thin, slightly wavering pencil lines] at the same positions.
+```
+
+Describe icons the same way: `Draw each as [a loose hand-inked sketch with a terracotta wash behind it shaped like an uneven thumbprint, not a circle].`
+
+In testing this kept every text block in place and changed every shape.
+
+**Releasing the shapes without naming them.** You can stop after the first sentence and add `you decide what form each one takes, in whatever way best suits the style below`. The layout still holds, but expect less than you might hope:
+
+- The model changes how a shape is made, not what it is. A rounded panel became a soft watercolour wash or a hand-drawn outline, still a rounded rectangle. Pills stayed pills with softer edges. Icons lost their circles.
+- A style that implies a way of making things goes further. "Cut paper" turned the panel into a cut sheet with a second sheet offset behind it. A style with no such hint ("distinctive, warm and crafted") came back as the default rounded panel and outlined pills.
+- Whatever is left open varies between runs, and that includes colour. With the bar colours unstated, one run made the product's bar black and another gave the accent colour to the competitor's bar.
+
+So use an open release to explore, the way you would use a look sheet. Always keep stating the things that carry meaning: each series' colour, which text is primary and secondary, and that bar ends and gridlines stay put. When a run produces a form you like, name it in the prompt so the next run repeats it.
+
+Notes:
+
+- **Or loosen the comp.** Delete the panels and pills from the comp, leaving the text and the chart, and tell the model what to add behind them. This worked as well, and suits a look where the containers are the model's to invent.
+- **Typeface.** Change it in the comp. A serif set in the comp came back as that serif throughout. The one thing the prompt can change is a display headline: `The headline is hand-lettered in confident brush script, at the same position and overall size as the wireframe's headline, on one line` worked. The same request for smaller titles was ignored.
+- **Data drawn by hand.** A brush-stroke bar has a ragged end that overshoots by a few pixels. Keep the value printed on or beside each bar, and check the stroke's solid end against the ghost sheet.
+- A photographed product stays a photograph. If the whole piece should look drawn, say how the photo sits in it: `on the paper, with a soft natural shadow`.
 
 ## 2. Finished comp to finished graphic
 
@@ -229,4 +277,31 @@ Text, exactly as written:
 Style: [as in prompt 1].
 
 No other text anywhere. No logos, no watermarks.
+```
+
+## 12. Structure: look, drawing, sequence, repair
+
+For a drawing where what crosses or connects to what must be right and the result should still look natural. The prompts are long, so they are files and not blocks here, each beside the image it returned. Read `references/structure.md` before rewriting them.
+
+| Prompt | File, written for a sheet bend | Written for other subjects |
+| --- | --- | --- |
+| Render 1, the look image | `examples/structure/loose-look/1-look.md` | `examples/structure/circuit/1-look.md` |
+| Render 2, the drawing | `examples/structure/loose-look/2-correct-notes.md` | `examples/structure/circuit/2-drawing.md`, `examples/structure/bowline/2-drawing.md` |
+| Render 3, the sequence | `examples/structure/3-sequence.md` | `examples/structure/circuit/3-sequence.md`, `examples/structure/bowline/3-sequence.md` |
+| Repair of one fault | | `examples/structure/circuit/repair-switch.md`, `examples/structure/bowline/repair-step.md` |
+
+```bash
+node <skill>/scripts/generate.mjs --prompt @1-look.md --aspect 4:3 --size 2K --out look
+node <skill>/scripts/generate.mjs --prompt @2-correct-notes.md --in look.jpg --in schematic-notes.png --aspect 4:3 --size 2K --out drawing
+node <skill>/scripts/generate.mjs --prompt @3-sequence.md --in drawing.jpg --in schematic.png --in schematic-tight.png --aspect 3:2 --size 2K --out guide
+node <skill>/scripts/generate.mjs --prompt @repair.md --in drawing.jpg --aspect 4:3 --size 2K --out drawing-repaired
+```
+
+The order of the `--in` images matters: the image whose look or shape should survive goes first. Run the second command about four times and trace each `drawing.jpg` crossing by crossing before running the third. A schematic of a step that stops partway round a turn goes on the third command as one more `--in`.
+
+The alternative start takes the shape from a plain-prompt draft of the subject in place of the look image. The prompts are `examples/structure/1-draft.md` and `2-correct.md`:
+
+```bash
+node <skill>/scripts/generate.mjs --prompt @1-draft.md --aspect 4:3 --size 2K --out draft
+node <skill>/scripts/generate.mjs --prompt @2-correct.md --in draft.jpg --in schematic.png --aspect 4:3 --size 2K --out drawing
 ```

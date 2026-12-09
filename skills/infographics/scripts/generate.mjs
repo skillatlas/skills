@@ -75,6 +75,12 @@ images.forEach((image, i) => {
 if (typeof message.content === "string" && message.content.trim()) {
   console.log(`model said: ${message.content.trim().slice(0, 400)}`);
 }
+const usage = json.usage ?? {};
+if (usage.prompt_tokens != null) {
+  const out = usage.completion_tokens ?? 0;
+  const img = usage.completion_tokens_details?.image_tokens;
+  console.log(`tokens: ${usage.prompt_tokens} in, ${out} out${img != null ? ` (${img} image, ${out - img} text and thinking)` : ""}`);
+}
 const cost = json.usage?.cost;
 console.log(`${images.length} image(s) in ${((Date.now() - started) / 1000).toFixed(1)}s${cost != null ? `, $${cost.toFixed(3)}` : ""}`);
 if (images.length === 0) {

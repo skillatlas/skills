@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2048" class="wire">
+<!--
+  KILN, why ceramic brews better. Amazon gallery image, 1:1.
+    node scripts/rasterize.mjs comp.svg wire.png  (add: wait 4000, for the web font)
+  Themes: wire (grey wireframe), comp (brand colours), text (type only).
+-->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&amp;display=block');
+/* 1. Brand tokens. */
+svg{
+  --font:'Inter',sans-serif;
+  --bg:#F6F0E4; --ink:#2E1F17; --mute:#7A6558; --accent:#C4532D;
+  --panel:#FFFFFF; --tint:#EFE6D6; --rule:#D9CDBB;
+}
+
+/* 2. Roles. */
+div{box-sizing:border-box;margin:0;font-family:var(--font);color:var(--ink)}
+.h1{font-size:112px;font-weight:800;line-height:1.04;letter-spacing:-0.02em}
+.h2{font-size:48px;font-weight:500;margin-top:18px;color:var(--mute)}
+.t{font-size:50px;font-weight:700;line-height:1.1}
+.d{font-size:36px;font-weight:400;line-height:1.2;margin-top:8px;color:var(--mute)}
+.num{font-weight:800}
+.center{text-align:center}.right{text-align:right}.accent{color:var(--accent)}
+.bg{fill:var(--bg)}
+.panel{fill:var(--panel)}.tint{fill:var(--tint)}
+.rule{fill:none;stroke:var(--rule);stroke-width:3}
+.bar{fill:var(--accent)}
+.bar.alt{fill:var(--mute)}
+.onbar{color:#FFFFFF}
+/* Placeholder: a crossed grey shape the model replaces with an icon. */
+.ph rect,.ph circle,.ph path{fill:#E3E3E3;stroke:#9A9A9A;stroke-width:3}
+.ph line{stroke:#9A9A9A;stroke-width:3}
+
+/* 3. Themes. */
+.wire{--bg:#FFFFFF;--ink:#222222;--mute:#555555;--accent:#444444;--panel:#F3F3F3;--tint:#EAEAEA;--rule:#BDBDBD}
+.wire .panel,.wire .tint{stroke:#BDBDBD;stroke-width:3}
+.wire .bar.alt{fill:#9A9A9A}
+.text *{visibility:hidden}
+.text foreignObject,.text foreignObject *{visibility:visible}
+</style>
+
+<rect class="bg" width="2048" height="2048"/>
+
+<!-- Headline and subhead -->
+<foreignObject x="120" y="96" width="1808" height="330">
+  <div xmlns="http://www.w3.org/1999/xhtml" class="h1 center">Why ceramic brews better</div>
+  <div xmlns="http://www.w3.org/1999/xhtml" class="h2 center">KILN Pour-Over Dripper</div>
+</foreignObject>
+
+<!-- Product cut-out, trimmed to 1382 x 1116, shown at 820 x 662 -->
+<image class="product" href="product.png" x="90" y="470" width="820" height="662" preserveAspectRatio="xMidYMid meet"/>
+
+<!-- Benefits: icon placeholder, title, description -->
+<!-- icon-1: a thermometer -->
+<g class="ph" id="icon-1"><circle cx="1030" cy="545" r="66"/><line x1="983" y1="498" x2="1077" y2="592"/><line x1="1077" y1="498" x2="983" y2="592"/></g>
+<foreignObject x="1126" y="490" width="850" height="200">
+  <div xmlns="http://www.w3.org/1999/xhtml" class="t">Holds its heat</div>
+  <div xmlns="http://www.w3.org/1999/xhtml" class="d">Thick stoneware keeps the brew at temperature</div>
+</foreignObject>
+
+<!-- icon-2: a coffee cup with a small sparkle above it -->
+<g class="ph" id="icon-2"><circle cx="1030" cy="800" r="66"/><line x1="983" y1="753" x2="1077" y2="847"/><line x1="1077" y1="753" x2="983" y2="847"/></g>
+<foreignObject x="1126" y="745" width="850" height="200">
+  <div xmlns="http://www.w3.org/1999/xhtml" class="t">No plastic taste</div>
+  <div xmlns="http://www.w3.org/1999/xhtml" class="d">Glazed ceramic adds nothing to the cup</div>
+</foreignObject>
+
+<!-- icon-3: a dripper cone seen from above with curved spiral ribs -->
+<g class="ph" id="icon-3"><circle cx="1030" cy="1055" r="66"/><line x1="983" y1="1008" x2="1077" y2="1102"/><line x1="1077" y1="1008" x2="983" y2="1102"/></g>
+<foreignObject x="1126" y="1000" width="850" height="200">
+  <div xmlns="http://www.w3.org/1999/xhtml" class="t">Spiral ribs</div>
+  <div xmlns="http://www.w3.org/1999/xhtml" class="d">Water flows evenly through the grounds</div>
+</foreignObject>
+
+<!-- Chart panel -->
+<rect class="panel" x="120" y="1290" width="1808" height="460" rx="36"/>
+<foreignObject x="170" y="1322" width="1700" height="70">
+  <div xmlns="http://www.w3.org/1999/xhtml" class="t" style="font-size:44px">Slurry temperature after 3 minutes</div>
+</foreignObject>
+
+<!-- x: 70 °C at x=600, 46 px per °C, so 95 °C at x=1750.
+     KILN ceramic 88 °C ends at 600 + 18*46 = 1428. Plastic dripper 81 °C ends at 600 + 11*46 = 1106. -->
+<!-- gridlines at 70, 75, 80, 85, 90, 95 -->
+<line class="rule" x1="600" y1="1408" x2="600" y2="1612"/>
+<line class="rule" x1="830" y1="1408" x2="830" y2="1612"/>
+<line class="rule" x1="1060" y1="1408" x2="1060" y2="1612"/>
+<line class="rule" x1="1290" y1="1408" x2="1290" y2="1612"/>
+<line class="rule" x1="1520" y1="1408" x2="1520" y2="1612"/>
+<line class="rule" x1="1750" y1="1408" x2="1750" y2="1612"/>
+<line class="rule" x1="600" y1="1604" x2="1750" y2="1604"/>
+
+<!-- bars -->
+<rect class="bar" x="600" y="1422" width="828" height="72"/>
+<rect class="bar alt" x="600" y="1516" width="506" height="72"/>
+
+<!-- bar labels -->
+<foreignObject x="170" y="1436" width="410" height="60">
+  <div xmlns="http://www.w3.org/1999/xhtml" class="t right" style="font-size:40px">KILN ceramic</div>
+</foreignObject>
+<foreignObject x="170" y="1530" width="410" height="60">
+  <div xmlns="http://www.w3.org/1999/xhtml" class="t right" style="font-size:40px">Plastic dripper</div>
+</foreignObject>
+
+<!-- bar values, inside each bar, right-aligned 24 px in from the bar end -->
+<foreignObject x="1164" y="1432" width="240" height="60">
+  <div xmlns="http://www.w3.org/1999/xhtml" class="t num right onbar" style="font-size:44px">88 °C</div>
+</foreignObject>
+<foreignObject x="842" y="1526" width="240" height="60">
+  <div xmlns="http://www.w3.org/1999/xhtml" class="t num right onbar" style="font-size:44px">81 °C</div>
+</foreignObject>
+
+<!-- tick labels, centred on each gridline -->
+<foreignObject x="530" y="1620" width="140" height="50"><div xmlns="http://www.w3.org/1999/xhtml" class="d center" style="font-size:30px;margin-top:0">70 °C</div></foreignObject>
+<foreignObject x="760" y="1620" width="140" height="50"><div xmlns="http://www.w3.org/1999/xhtml" class="d center" style="font-size:30px;margin-top:0">75 °C</div></foreignObject>
+<foreignObject x="990" y="1620" width="140" height="50"><div xmlns="http://www.w3.org/1999/xhtml" class="d center" style="font-size:30px;margin-top:0">80 °C</div></foreignObject>
+<foreignObject x="1220" y="1620" width="140" height="50"><div xmlns="http://www.w3.org/1999/xhtml" class="d center" style="font-size:30px;margin-top:0">85 °C</div></foreignObject>
+<foreignObject x="1450" y="1620" width="140" height="50"><div xmlns="http://www.w3.org/1999/xhtml" class="d center" style="font-size:30px;margin-top:0">90 °C</div></foreignObject>
+<foreignObject x="1680" y="1620" width="140" height="50"><div xmlns="http://www.w3.org/1999/xhtml" class="d center" style="font-size:30px;margin-top:0">95 °C</div></foreignObject>
+
+<!-- source line -->
+<foreignObject x="170" y="1684" width="1700" height="50">
+  <div xmlns="http://www.w3.org/1999/xhtml" class="d" style="font-size:30px;margin-top:0">Brand test, 93 °C water, 20 g dose</div>
+</foreignObject>
+
+<!-- Badges -->
+<rect class="tint" x="140" y="1800" width="560" height="110" rx="55"/>
+<rect class="tint" x="744" y="1800" width="560" height="110" rx="55"/>
+<rect class="tint" x="1348" y="1800" width="560" height="110" rx="55"/>
+<foreignObject x="140" y="1832" width="560" height="60"><div xmlns="http://www.w3.org/1999/xhtml" class="t center" style="font-size:40px">Fits mugs 7–9.5 cm</div></foreignObject>
+<foreignObject x="744" y="1832" width="560" height="60"><div xmlns="http://www.w3.org/1999/xhtml" class="t center" style="font-size:40px">Dishwasher safe</div></foreignObject>
+<foreignObject x="1348" y="1832" width="560" height="60"><div xmlns="http://www.w3.org/1999/xhtml" class="t center" style="font-size:40px">Uses size 02 filters</div></foreignObject>
+</svg>
