@@ -6,7 +6,7 @@ prerequisites:
   - OpenRouter API key
 metadata:
   author: Skill Atlas
-  version: "0.2.0"
+  version: "0.2.1"
   homepage: https://skillatlas.sh/
 ---
 
@@ -100,6 +100,26 @@ curl -s https://openrouter.ai/api/v1/images \
 - `input_references`: up to 14 entries shaped like `{"type": "image_url", "image_url": {"url": "..."}}`, each an https URL or a base64 data URL
 - `n`: 1 only, so run separate requests for variations
 
+The image endpoint returns one image. For a reply that holds several, such as layer decomposition, use the chat route. It also takes the thinking level:
+
+```bash
+curl -s https://openrouter.ai/api/v1/chat/completions \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "google/gemini-nano-banana-3",
+    "modalities": ["image", "text"],
+    "image_config": {"aspect_ratio": "1:1", "image_size": "2K"},
+    "reasoning": {"effort": "high"},
+    "messages": [{"role": "user", "content": [
+      {"type": "image_url", "image_url": {"url": "data:image/png;base64,..."}},
+      {"type": "text", "text": "..."}
+    ]}]
+  }'
+```
+
+Each returned image is a base64 data URL at `choices[0].message.images[i].image_url.url`. Save every entry, not only the first.
+
 ## The working loop
 
 Always use this loop:
@@ -160,15 +180,14 @@ Use the model the user explicitly asks for unless there is a strong reason not t
 
 Known weak spots: small type can blur at 1K, long passages of text are unreliable, and it sometimes adds a caption or subtitle nobody asked for.
 
-Some modes are only reachable through Google's own API (`gemini-nano-banana-3`, paid tier) or a tool that exposes them. OpenRouter did not list them at launch:
+Nano Banana 3 has modes beyond plain generation. Through OpenRouter, as tested in December 2026:
 
-- true transparent PNG output (alpha channel)
-- layer decomposition into 3 to 6 aligned layers
-- layered SVG with editable text
-- binary-mask edits
-- direct upscaling, and 8K output
+- **Works, by prompt alone:** true transparent PNG output (alpha channel), on both the image endpoint and the chat route.
+- **Works, by prompt alone, on the chat route:** layer decomposition into aligned layers. The layers come back as several images in one reply, and the image endpoint returns only one.
+- **Did not work:** layered SVG with editable text. A request for SVG code returned nothing.
+- **Not tested:** binary-mask edits, direct upscaling, and 8K output.
 
-Do not promise these unless the environment can reach them. See "Modes beyond plain generation" below for how to prompt them.
+Google's own API (`gemini-nano-banana-3`, paid tier) documents all of these. Do not promise the last three unless the environment can reach them. See "Modes beyond plain generation" below for how to prompt each one.
 
 ### Other options
 
@@ -272,7 +291,7 @@ Thinking tokens are billed, so raise the level only when the job needs it.
 
 ### Modes beyond plain generation
 
-These need Google's API or a tool that exposes them (see "Default: Nano Banana 3"). Turn on the tool's mode where one exists, and reinforce it in the prompt.
+Transparent cut-outs and layer decomposition work through OpenRouter from the prompt alone. Layered SVG, mask edits and upscaling need Google's API or a tool that exposes them (see "Default: Nano Banana 3"). Turn on the tool's mode where one exists, and reinforce it in the prompt.
 
 **Transparent cut-outs**
 
@@ -282,7 +301,8 @@ These need Google's API or a tool that exposes them (see "Default: Nano Banana 3
 
 - Add `no cast shadow` for clean stickers and icons. If you want a shadow, ask for `a soft, semi-transparent contact shadow`.
 - Leave out backdrop words such as `floor`, `table`, or `plinth`. They compete with the transparency.
-- Request PNG output. A transparent request with JPEG output fails.
+- Request PNG output. A transparent request with JPEG output fails. Through OpenRouter the model returns PNG by itself when the prompt asks for transparency.
+- Confirm the result has an alpha channel before using it. A painted-in white or checkerboard background looks the same in a preview.
 
 **Layer decomposition**
 
@@ -291,6 +311,8 @@ These need Google's API or a tool that exposes them (see "Default: Nano Banana 3
 ```
 
 - Name every layer you want and finish with `Keep every layer at its exact original position and size.`
+- Through OpenRouter, ask for the layers `returned as N separate images` and use the chat route, which returns them all in `message.images`.
+- Asking to remove or isolate "all text" can take a wordmark printed on a product with it. Say in the product layer's line that the wordmark stays.
 - Use high thinking and the original aspect ratio. At lower settings, layers can come back enlarged or re-centred.
 - Each layer is billed as its own image.
 - The background layer is a reconstruction, so visible background pixels can shift slightly. Keep the original image.
@@ -301,6 +323,7 @@ These need Google's API or a tool that exposes them (see "Default: Nano Banana 3
 [Layered design + format] + [each quoted text string + its role] + [font style and HEX colours] + [clean imagery]
 ```
 
+- This mode was not reachable through OpenRouter in testing. Use Google's API, or build the SVG text yourself and place it over a text-free image.
 - Text comes back as live, editable SVG text. Render the file and check the longest line before handing it over.
 
 **Mask edits**
