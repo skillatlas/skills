@@ -396,6 +396,21 @@ async function cleanupRepoContext(repoContext: RepoContext): Promise<void> {
   await rm(repoContext.tempDir, { recursive: true, force: true });
 }
 
+const IMAGE_SKILL_FILE_PATTERN = /\.(png|jpe?g|gif|webp|avif|ico)$/i;
+const OTHER_BINARY_SKILL_FILE_PATTERN = /\.(pdf|zip|gz|woff2?|ttf|otf|mp3|mp4|mov|wav)$/i;
+
+function isBinarySkillFile(relativePath: string): boolean {
+  return IMAGE_SKILL_FILE_PATTERN.test(relativePath) || OTHER_BINARY_SKILL_FILE_PATTERN.test(relativePath);
+}
+
+// What `review --path` prints for a file that cannot be shown as text.
+function describeBinarySkillFile(relativePath: string, byteLength: number): string {
+  const kind = IMAGE_SKILL_FILE_PATTERN.test(relativePath) ? "an image" : "a binary file";
+  const sizeKb = (byteLength / 1024).toFixed(1);
+
+  return `${relativePath} is ${kind} (${sizeKb} KB), so its content is not printed. It is installed with the skill; open it from the skill folder after installing.`;
+}
+
 function readRepoFileBytes(repoContext: RepoContext, relativePath: string): Buffer {
   return runGitBytes(
     ["-C", repoContext.repoDir, "show", `HEAD:${relativePath}`],
@@ -767,7 +782,8 @@ async function runReview(args: string[]): Promise<void> {
   const { source, requestedPath } = parseReviewArgs(args);
   const { owner, repo, skill } = source;
 
-  if (requestedPath) {
+  // A binary file is never fetched as text: the clone path below confirms it exists and describes it.
+  if (requestedPath && !isBinarySkillFile(requestedPath)) {
     const rawRequestedPath = path.posix.join(`skills/${skill}`, requestedPath);
 
     try {
@@ -805,7 +821,14 @@ async function runReview(args: string[]): Promise<void> {
         throw new Error(`File not found in skill: ${requestedPath}`);
       }
 
-      const content = readRepoFileBytes(repoContext, path.posix.join(skillDir, requestedPath)).toString("utf8");
+      const bytes = readRepoFileBytes(repoContext, path.posix.join(skillDir, requestedPath));
+
+      if (isBinarySkillFile(requestedPath) || bytes.subarray(0, 8000).includes(0)) {
+        console.log(describeBinarySkillFile(requestedPath, bytes.length));
+        return;
+      }
+
+      const content = bytes.toString("utf8");
       process.stdout.write(content);
 
       if (!content.endsWith("\n")) {
