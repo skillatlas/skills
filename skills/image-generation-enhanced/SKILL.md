@@ -1,12 +1,12 @@
 ---
 name: image-generation-enhanced
-description: Generate and edit high-quality images with AI. Emphasize strong prompt design, structured JSON prompting, reference-image workflows, text rendering, and iterative refinement. Use any time the user needs an image generated.
+description: Generate and edit high-quality images with AI, defaulting to Google's Nano Banana 3. Emphasize strong prompt design, narrative briefs and structured prompting, reference-image workflows, text rendering, and iterative refinement. Use any time the user needs an image generated.
 license: MIT
 prerequisites:
   - OpenRouter API key
 metadata:
   author: Skill Atlas
-  version: "0.1.0"
+  version: "0.2.0"
   homepage: https://skillatlas.sh/
 ---
 
@@ -18,7 +18,9 @@ Use this skill when an agent needs to generate or edit images.
 
 - **OpenRouter API key** — Image generation models are accessed via [OpenRouter](https://openrouter.ai/). You need an OpenRouter API key to use this skill.
 
-This skill is about **getting better images**, not about any single tool. If the environment already provides a nimage tool, SDK, or wrapper, use that. If the agent has an OpenRouter API key but has not been given another image tool, **minibanana** is a good lightweight place to start.
+This skill is about **getting better images**, not about any single tool. If the environment already provides an image tool, SDK, or wrapper, use that. If the agent has an OpenRouter API key but has not been given another image tool, **minibanana** is a good lightweight place to start.
+
+The default model is **Nano Banana 3** (`google/gemini-nano-banana-3` on OpenRouter, `gemini-nano-banana-3` on Google's API). The prompting advice below is written for it first and holds up well on other current image models.
 
 This skill is intentionally biased toward **image quality** rather than minimal prompt length. The main idea is simple:
 
@@ -40,7 +42,7 @@ This skill is intentionally biased toward **image quality** rather than minimal 
 4. **Prefer positive framing.** Describe what should appear, not only what should be excluded.
 5. **Use references deliberately.** Assign each reference image a role.
 6. **Iterate surgically.** After each attempt, change the fewest prompt parts necessary.
-7. **Use structured prompting for complex jobs.** Hybrid prompts with JSON often work very well for multi-element scenes and precise edits.
+7. **Write a brief, then add structure when the job needs it.** Full-sentence briefs are the default. Hybrid prompts with JSON help on multi-element scenes and specs you expect to patch.
 
 ## Tooling options
 
@@ -60,7 +62,7 @@ minibanana --help
 Minimal example:
 
 ```bash
-minibanana --prompt "A friendly whale" --model "bytedance-seed/seedream-4.5" --out image.png
+minibanana --prompt "A friendly whale" --model "google/gemini-nano-banana-3" --aspect-ratio 16:9 --out image.png
 ```
 
 Practical defaults when using `minibanana`:
@@ -69,6 +71,34 @@ Practical defaults when using `minibanana`:
 - Prefer **JPEG** when file size matters more than lossless output.
 - Put any non-trivial prompt in a file and pass it with e.g. `--prompt @prompt.md`.
 - Use repeated image inputs when you need references, and assign each one a role in the prompt.
+- Always pass `--aspect-ratio`. Without it Nano Banana 3 picks a ratio from the prompt, and the pick can change between runs.
+- Pass `--resolution 2K` or `--resolution 4K` when you need more than the 1K default. This needs `minibanana` 0.2.0 or later. If `--help` does not list `--resolution`, call OpenRouter directly (below).
+
+```bash
+minibanana --prompt @prompt.md --model "google/gemini-nano-banana-3" --aspect-ratio 4:5 --resolution 2K --out image.png
+```
+
+### Calling OpenRouter directly
+
+Use this when no image tool is available, or the tool cannot set the resolution. OpenRouter's image endpoint takes the resolution, aspect ratio, and references as parameters. Confirm the current parameter list on the [model page](https://openrouter.ai/google/gemini-nano-banana-3) before relying on it, because an unlisted value is rejected.
+
+```bash
+curl -s https://openrouter.ai/api/v1/images \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "google/gemini-nano-banana-3",
+    "prompt": "...",
+    "resolution": "2K",
+    "aspect_ratio": "4:5",
+    "response_format": "b64_json"
+  }'
+```
+
+- `resolution`: `1K`, `2K`, or `4K`
+- `aspect_ratio`: one of the 14 presets listed under the working loop
+- `input_references`: up to 14 entries shaped like `{"type": "image_url", "image_url": {"url": "..."}}`, each an https URL or a base64 data URL
+- `n`: 1 only, so run separate requests for variations
 
 ## The working loop
 
@@ -87,15 +117,16 @@ Always use this loop:
    - `9:16` for stories, reels, wallpapers
    - `16:9` for cinematic scenes, thumbnails, hero images
    - `21:9` for banners and panorama-style scenes
+   - Nano Banana 3 presets: `1:1`, `2:3`, `3:2`, `3:4`, `4:3`, `4:5`, `5:4`, `9:16`, `16:9`, `21:9`, `1:4`, `4:1`, `1:8`, `8:1`
 
 3. **Choose a model that fits the job**
    - use the user's requested model if they named one
-   - otherwise prefer a model family suited to the task
+   - otherwise use Nano Banana 3
 
 4. **Write the first prompt with strong direction**
-   - narrative prompt for simple scenes
+   - a narrative brief for most scenes
    - hybrid narrative + JSON for complex scenes
-   - editing prompt with explicit invariants for image edits
+   - editing prompt with a keep clause for image edits
 
 5. **Generate and inspect the image**
    - if the model produces multiple output images, **review every single output** before deciding which one(s) to use — do not just pick the first image
@@ -114,47 +145,192 @@ Always use this loop:
 
 ## Model selection heuristics
 
-Use the model the user explicitly asks for unless there is a strong reason not to. When choosing yourself, use simple task-based heuristics.
+Use the model the user explicitly asks for unless there is a strong reason not to. Otherwise use Nano Banana 3.
 
-### Good current starting points
+### Default: Nano Banana 3
 
-- **`bytedance-seed/seedream-4.5`**
-  - strong visual aesthetics
-  - improved editing consistency
-  - good portrait refinement
-  - stronger small-text rendering than many image models
+**`google/gemini-nano-banana-3`** (released December 2026) replaces the earlier Gemini image models as this skill's default for generation and editing.
 
-- **`google/gemini-3-pro-image-preview`**
-  - strong multi-image reasoning and blending
-  - strong text rendering
-  - strong identity preservation across multiple subjects
-  - useful for storyboards, composites, and complex scene design
+- strong text rendering, including multilingual copy and translation inside an existing image
+- edits that leave the rest of the image alone, with steadier multi-turn sessions
+- up to 14 reference images per request, with consistent characters and products
+- exact HEX colours and named fonts in the prompt
+- 1K, 2K, and 4K output on OpenRouter, across 14 aspect ratios from `1:8` to `8:1`
+- priced at launch around $0.034 per 1K image, $0.05 per 2K, and $0.11 per 4K, plus thinking tokens
 
-- **`google/gemini-3.1-flash-image-preview`**
-  - strong quality-to-speed tradeoff
-  - good for iterative editing and quick refinement
-  - supports extended aspect ratios on OpenRouter
+Known weak spots: small type can blur at 1K, long passages of text are unreliable, and it sometimes adds a caption or subtitle nobody asked for.
+
+Some modes are only reachable through Google's own API (`gemini-nano-banana-3`, paid tier) or a tool that exposes them. OpenRouter did not list them at launch:
+
+- true transparent PNG output (alpha channel)
+- layer decomposition into 3 to 6 aligned layers
+- layered SVG with editable text
+- binary-mask edits
+- direct upscaling, and 8K output
+
+Do not promise these unless the environment can reach them. See "Modes beyond plain generation" below for how to prompt them.
+
+### Other options
 
 - **`openai/gpt-5-image`**
   - strong instruction following
   - strong text rendering
   - strong detailed editing
 
-- **`sourceful/riverflow-v2-pro`** and **`sourceful/riverflow-v2-fast`**
-  - strong text rendering and graphics-oriented work
-  - useful when Sourceful-specific font inputs or super-resolution references are relevant
-
 ### Model choice by task
 
-- **Fast iteration / concept exploration:** a faster image model is usually enough
-- **High-fidelity editorial / concept art:** favor models known for aesthetics and composition quality
-- **Precise edits / multi-image composition:** favor models known for multimodal reasoning
-- **Typography-heavy posters / ads / infographics:** favor models with strong text rendering
+- **Fast iteration / concept exploration:** Nano Banana 3 at 1K
+- **High-fidelity editorial / concept art:** Nano Banana 3 at 2K, or a model the user prefers for its look
+- **Precise edits / multi-image composition:** Nano Banana 3
+- **Typography-heavy posters / ads / infographics:** Nano Banana 3 at 2K or above
+
+## Prompting Nano Banana 3
+
+Everything else in this skill applies to Nano Banana 3. This section covers what is specific to it.
+
+### Write a brief, not a keyword list
+
+Nano Banana 3 reasons about the prompt before it draws. Write full sentences, the way you would brief a photographer or designer. Keyword lists leave gaps, and the model fills gaps with props nobody asked for.
+
+```text
+[Subject] + [Action] + [Location/context] + [Composition] + [Style/specs]
+```
+
+Example:
+
+```text
+Photograph a hand-thrown stoneware mug with a speckled oat glaze, half full of black coffee, sitting on a worn oak workbench beside a coil of copper wire. Eye-level shot with the mug in the right third and empty bench to the left for a headline. Late-afternoon window light from the left, 85mm lens, shallow depth of field, visible glaze pooling and wood grain.
+```
+
+To make a photo look like a photo, name the camera, lens, film stock, and light source, then name the surface detail you expect to see: skin pores, fabric weave, creases, scratches.
+
+### Describe what is there
+
+State what the image contains. Write `an empty cobblestone street` and leave out `no cars`. Keep negatives for two jobs:
+
+- clean exclusions at the end of the prompt: `No logos, no watermarks, no other text.`
+- removals in an edit: `Remove the mug.`
+
+A long negative list does not help this model.
+
+### End every edit with a keep clause
+
+Nano Banana 3 changes less than older models when you tell it what to hold still.
+
+```text
+[Change] + [Target] + [Material/colour details] + [Keep clause]
+```
+
+Example:
+
+```text
+Reupholster the armchair by the window in moss-green velvet (#4A6B3A) with brass nailhead trim. Keep the rug, the floor lamp, the wall colour, the daylight, and the camera angle identical. Change nothing else.
+```
+
+- Point at one unambiguous target: by position (`the lamp on the left`), by reference number (`image 2`), or by a mark drawn on the image (`the area circled in red`).
+- If you draw marks on the image, say what each colour means and tell the model to remove all marks from the result.
+- Make one change per turn. Stacked changes drift.
+- If the pixels around the edit must not move at all, use a mask (see below).
+
+### Give exact colours and fonts
+
+- Write colours as HEX codes next to the colour word: `matte cobalt blue (#1B4F9C)`.
+- Results land within a few RGB values of the target. For a brand colour that must be exact, sample the output and correct it in an editor.
+- Name standard or web-available fonts. For a proprietary font the model falls back to the nearest lookalike, so attach a specimen image and reference it.
+
+### Text in the image
+
+- Quote every string, say where each one goes, and describe the type style.
+- Finish with `No other text.` The model sometimes adds a subtitle or caption on its own.
+- Agree the copy with the user before generating, then paste it in quotes.
+- Use 2K or above for dense or small text. Small type can blur at 1K.
+- On packaging and label layouts, quote all the small print too. Unspecified small text gets filler copy.
+
+### Reference images
+
+- Up to 14 references per request. Google's guidance is up to 10 object references and 4 character references.
+- Label each one by role (talent, product, palette, location, type specimen) and say what not to copy from it.
+- Refer to them by number in the prompt: `the skirt from image 2`.
+
+### Thinking level
+
+Nano Banana 3 has three thinking levels. On OpenRouter this is the `reasoning_effort` parameter; on Google's API it is `thinkingLevel`.
+
+- **minimal:** fast drafts and simple edits
+- **medium (default):** everyday generation and multi-turn editing
+- **high:** dense or multilingual text, complex multi-object layouts, many references, aligned layers
+
+Thinking tokens are billed, so raise the level only when the job needs it.
+
+### Resolution and workflow
+
+- Draft at 1K. Move to 2K for dense text, UI mockups, and fine detail.
+- Get one master image approved, then branch variations from it in one or two steps.
+- Upscale last, and only the images that will be used.
+- Do not rely on `seed` or `temperature` for consistency. Google's API rejects them for this model. Use reference images and multi-turn edits.
+- Keep a multi-turn session on one model. To switch models, start a new session and pass the latest image in as a reference.
+
+### Modes beyond plain generation
+
+These need Google's API or a tool that exposes them (see "Default: Nano Banana 3"). Turn on the tool's mode where one exists, and reinforce it in the prompt.
+
+**Transparent cut-outs**
+
+```text
+[Subject] + [isolated on a transparent background] + [border, margin, and edges] + [reconstruction or alignment rule]
+```
+
+- Add `no cast shadow` for clean stickers and icons. If you want a shadow, ask for `a soft, semi-transparent contact shadow`.
+- Leave out backdrop words such as `floor`, `table`, or `plinth`. They compete with the transparency.
+- Request PNG output. A transparent request with JPEG output fails.
+
+**Layer decomposition**
+
+```text
+[Decompose this image] + [clean inpainted background] + [named object or depth layers] + [rebuild hidden parts] + [preserve positions]
+```
+
+- Name every layer you want and finish with `Keep every layer at its exact original position and size.`
+- Use high thinking and the original aspect ratio. At lower settings, layers can come back enlarged or re-centred.
+- Each layer is billed as its own image.
+- The background layer is a reconstruction, so visible background pixels can shift slightly. Keep the original image.
+
+**Layered SVG**
+
+```text
+[Layered design + format] + [each quoted text string + its role] + [font style and HEX colours] + [clean imagery]
+```
+
+- Text comes back as live, editable SVG text. Render the file and check the longest line before handing it over.
+
+**Mask edits**
+
+```text
+[Base image] + [same-size mask] + [reference for the replacement] + [what fills the masked area] + [keep clause]
+```
+
+- White mask pixels change and black pixels are preserved.
+- Extend the mask past the object's silhouette, shadow, and reflection, or remnants of the old object stay behind.
+
+**Upscaling**
+
+- Send the approved image with no prompt. Upscaling keeps the composition and adds no new content.
+
+### Quick fixes for Nano Banana 3
+
+- **Plastic-looking skin:** describe concrete skin texture, and say how light falls on skin, hair, and eyes.
+- **Stray lights or logos:** name every light source (`lit only by the amber desk lamp; no ceiling lights`) and add `no logos, no extra text`.
+- **Unrequested caption or subtitle:** add `No other text.`
+- **Blurry small type:** regenerate at 2K, or shorten the copy.
+- **Edit changed too much:** add a keep clause that names what must stay, and end with `Change nothing else.`
+
+Sources: Google's [Nano Banana 3 prompting guide](https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-nano-banana) and [developer documentation](https://docs.cloud.google.com/gemini/platform/models/guides/gemini-nano-banana-3).
 
 ## Prompt format: choose the right shape
 
 ### Use a plain narrative prompt when
 
+- you are using Nano Banana 3 and the job fits in a paragraph or two
 - the scene is simple
 - you want fast ideation
 - you are exploring style directions loosely
@@ -170,12 +346,14 @@ Use the model the user explicitly asks for unless there is a strong reason not t
 - text rendering matters
 - you expect to iterate and patch only specific parts later
 
-**Best default for serious work:**
+**When you do use structure:**
 
 1. one or two natural-language sentences that state the visual goal clearly
 2. a structured JSON block that encodes the exact specification
 
 This often works better than raw JSON alone because the natural-language lead establishes the overall intent, while the JSON gives the model a stable structure.
+
+On Nano Banana 3, start with a narrative brief. Move to the hybrid shape when the brief grows past what a few paragraphs can hold, and write the JSON values as descriptive phrases, not single keywords.
 
 ## Prompt anatomy
 
@@ -458,6 +636,7 @@ Text in images is much better than it used to be, but it still benefits from ver
 - Specify the **placement**.
 - Specify the **font feel** or a recognizable font style.
 - Describe the **graphic design context** so the text feels integrated.
+- End with **`No other text.`** so the model does not add copy of its own.
 
 Example:
 
@@ -636,7 +815,8 @@ Fix with:
 - put exact text in quotes
 - define line breaks
 - specify poster/ad layout
-- choose a model with stronger text rendering
+- raise the resolution to 2K, and the thinking level to high for dense layouts
+- add `No other text.` if the model invented extra copy
 
 ### Problem: references are ignored
 
@@ -728,9 +908,9 @@ Before you stop, make sure the image has the following:
 When the user asks for an image:
 
 1. infer the deliverable type and aspect ratio
-2. choose a suitable image model
+2. use Nano Banana 3 unless the user named another model
 3. write the prompt in a file if the request is non-trivial
-4. use structured prompting for complex scenes or edits
+4. write a narrative brief, add structure for complex scenes, and end every edit with a keep clause
 5. generate once
 6. if the model produces multiple output images, **review every single output** before deciding which one(s) to use — do not just pick the first image
 7. inspect what is wrong
