@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walkthrough report</title>
+<style>
+  :root { --bg:#fbfbfa; --fg:#1c1c1a; --muted:#6b6b66; --line:#e3e3df; --card:#fff; --link:#1d4ed8;
+          --blocker:#b91c1c; --major:#c2410c; --minor:#a16207; --polish:#52525b; --ok:#15803d; --pin:#ffd60a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#141413; --fg:#ececea; --muted:#9a9a94; --line:#2c2c2a; --card:#1c1c1b; --link:#93c5fd;
+            --blocker:#f87171; --major:#fb923c; --minor:#facc15; --polish:#a1a1aa; --ok:#4ade80; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 40px 24px 80px; }
+  h1 { font-size: 28px; line-height:1.2; margin:0 0 6px; }
+  h2, details.fold > summary { font-size: 20px; font-weight:700; margin: 44px 0 14px; padding-top: 20px; border-top:1px solid var(--line); scroll-margin-top:8px; }
+  details.fold > summary { cursor:pointer; } details.fold > summary span { font-size:14px; font-weight:400; color:var(--muted); margin-left:8px; }
+  h3 { font-size: 16px; margin: 26px 0 8px; scroll-margin-top:12px; }
+  p { margin: 0 0 12px; }
+  a { color: var(--link); }
+  .meta, .muted { color: var(--muted); font-size: 14px; }
+  .jump { font-size:14px; margin:6px 0 0; display:flex; flex-wrap:wrap; gap:2px 14px; } .jump a { white-space:nowrap; }
+  code { font: 13px/1.4 ui-monospace,"SF Mono",Menlo,Consolas,monospace; background: color-mix(in srgb, var(--fg) 8%, transparent); padding: 1px 5px; border-radius: 4px; overflow-wrap:anywhere; }
+  ul, ol { margin: 0 0 12px; padding-left: 22px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin:14px 0; scroll-margin-top:12px; }
+  .verdict p.say { font-size: 21px; line-height:1.4; font-weight:600; margin:10px 0 0; }
+  .verdict ul { margin:12px 0 0; } .verdict li { margin:4px 0; }
+  .warn { color: var(--major); font-weight:600; font-size:15px; margin:10px 0 0; }
+  .fixfirst h2 { margin:0 0 10px; padding:0; border:0; font-size:17px; }
+  .fixfirst ul { list-style:none; margin:0; padding:0; } .fixfirst li { display:flex; gap:10px; align-items:baseline; margin:0 0 12px; } .fixfirst li:last-child { margin:0; }
+  .fixfirst .what { font-weight:600; } .fixfirst .shot { margin:10px 0 2px; }
+  .next { font-size:14px; color:var(--muted); margin:14px 0 0; }
+  .badge { display:inline-block; font-weight:600; font-size:13px; padding:2px 10px; border-radius:999px; border:1px solid currentColor; white-space:nowrap; }
+  .Done { color:var(--ok); } .Blocker,.False-success,.Blocked,.Gave-up { color:var(--blocker); }
+  .Major { color:var(--major); } .Minor,.Done-unsure,.Done.catch { color:var(--minor); } .Polish,.Not-walked { color:var(--polish); }
+  blockquote { margin:10px 0 14px; padding:2px 0 2px 14px; border-left:3px solid var(--line); font-size:17px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(128px,1fr)); gap:10px; margin:12px 0; }
+  .stat { border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .stat b { display:block; font-size:22px; line-height:1.2; font-variant-numeric:tabular-nums; }
+  .stat span { display:block; font-size:13px; color:var(--muted); }
+  video { width:100%; max-width:720px; border-radius:10px; border:1px solid var(--line); background:#000; display:block; margin: 10px 0; }
+  details.transcript { font-size:14px; color:var(--muted); max-width:720px; margin:0 0 6px; }
+  details.transcript summary { cursor:pointer; } details.transcript ol { margin-top:6px; }
+  .index { list-style:none; padding:0; margin:0 0 18px; border:1px solid var(--line); border-radius:10px; background:var(--card); }
+  .index li { display:flex; gap:10px; align-items:baseline; padding:8px 12px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .index li:last-child { border-bottom:0; }
+  .index .sev { flex:0 0 58px; font-size:13px; font-weight:600; }
+  .index .t { flex:1 1 240px; } .index .tag { font-size:13px; color:var(--muted); }
+  .n { display:inline-flex; align-items:center; justify-content:center; min-width:24px; height:24px; padding:0 6px; border-radius:999px; background:var(--pin); color:#1c1c1a; font-weight:700; font-size:13px; flex:none; text-decoration:none; }
+  .finding h3 { margin:0 0 6px; font-size:17px; line-height:1.35; display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; }
+  .finding h3 .t { flex:1 1 260px; }
+  .finding .tags { font-size:13px; color:var(--muted); margin:0 0 8px; }
+  .finding dl { display:grid; grid-template-columns: 110px 1fr; gap:5px 14px; margin:10px 0 0; font-size:14px; }
+  .finding dt { color:var(--muted); } .finding dd { margin:0; }
+  .shot { position:relative; display:block; margin:12px 0 6px; border:1px solid var(--line); border-radius:10px; overflow:hidden; line-height:0; container-type:inline-size; }
+  .shot img { width:100%; height:auto; display:block; }
+  .pin { position:absolute; border:3px solid var(--pin); border:max(2px,.34cqw) solid var(--pin); border-radius:6px; box-shadow:0 0 0 1px rgba(0,0,0,.55); }
+  .pin .n { position:absolute; bottom:100%; left:-3px; margin-bottom:2px; line-height:1; font-size:13px; font-size:clamp(11px,1.7cqw,13px); min-width:1.85em; height:1.85em; padding:0 .4em; }
+  .pin.missing { border-style:dashed; }
+  .pin.below .n { bottom:auto; top:100%; margin:2px 0 0; }
+  .pin.right .n { bottom:auto; top:-3px; left:100%; margin:0 0 0 2px; }
+  .pin.left .n { bottom:auto; top:-3px; left:auto; right:100%; margin:0 2px 0 0; }
+  .crop img { position:absolute; max-width:none; }
+  .caption { font-size:13px; color:var(--muted); margin:0 0 12px; }
+  .onshot { list-style:none; padding:0; font-size:14px; } .onshot li { display:flex; gap:8px; align-items:baseline; margin:4px 0; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:10px 28px; }
+  .cols h3 { margin-top:8px; }
+  .scroll { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:14px; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  th, td { text-align:left; vertical-align:top; padding:8px 11px; border-bottom:1px solid var(--line); }
+  th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:600; }
+  tr:last-child td { border-bottom:0; }
+  footer { margin-top:56px; font-size:13px; color:var(--muted); }
+  @media (max-width:700px) { main { padding:28px 16px 60px; } .cols { grid-template-columns:1fr; } .finding dl { grid-template-columns:1fr; gap:0; } .finding dt { margin-top:8px; } .verdict p.say { font-size:19px; } }
+  @media print { h2 { break-after:avoid; } .card, .shot { break-inside:avoid; } video, .jump { display:none; } }
+</style>
+</head>
+<body>
+<main id="app"><noscript><p>This page needs JavaScript to draw the report. The same findings are in report.md, beside this file.</p></noscript></main>
+
+<!--
+  Fill in the JSON below and nothing else. Field by field it is described in references/html-report.md.
+  Inside this block write "</" as "<\/".
+-->
+<script type="application/json" id="data">
+{
+  "title": "<App>: can <the persona> <do the job>?",
+  "app": "<the app's name>", "date": "<the day of the walk, written out>", "run": "<run>", "commit": "<commit, and 'with uncommitted changes' if so>", "baseUrl": "<base URL>",
+  "verdict": "<The answer in one short sentence: Yes, Yes but only if, or No, and the one thing the reader most needs to know.>",
+  "caveats": ["<the risk, in one line>", "<a step that could not be tested and must be checked by hand>"],
+  "fixFirst": [ { "n": 1, "why": "<why this one, in a few words>" } ],
+  "journeys": [
+    { "journey": "<journey>", "persona": "<Who they are, in one sentence.>", "goal": "<the goal, in the persona's words>", "state": "<where they started, in plain words>",
+      "givesUpWhen": "<what makes this person stop, from the persona>", "wentWell": "<one sentence on what worked and should be left alone>",
+      "outcome": "Done", "moves": 0, "intended": 0, "offPath": 0, "deadEnds": 0, "screens": 0, "requiredFields": 0,
+      "offPathWhat": ["<each wrong turn, one line>"], "deadEndsWhat": ["<each dead end, one line>"], "untested": ["<each step the test browser refused>"],
+      "note": "<if not Done: the move where it went wrong>", "reel": "", "transcript": [] }
+  ],
+  "status": { "status": "Complete", "walker": "isolated", "startingState": "<state, in plain words>", "notChecked": [], "blocked": [] },
+  "findings": [
+    { "n": 1, "title": "<the place: the problem, in a few words>", "severity": "Major", "found": "journey", "compared": "",
+      "screen": "<screen>", "route": "<route>", "alsoOn": [], "where": "<the thing on the screen>",
+      "observed": "<what happens>", "expected": "<what the persona expected>", "fix": "<smallest fix>", "source": "<file:line>",
+      "viewports": [1280], "severityWhy": "", "clip": "", "transcript": [] }
+  ],
+  "screens": [
+    { "title": "<screen, and the state it is shown in>", "route": "<route>", "image": "screens/<file>", "width": 1280, "height": 800, "viewport": 1280,
+      "hereTo": "<the persona's goal here>", "seesFirst": "<what the eye lands on>", "looks": "<leave out when finished; otherwise where it is rough>",
+      "checks": "<phone width, keyboard, errors: ok, a finding number, or not checked, for each>", "note": "",
+      "pins": [ { "n": 1, "box": [0, 0, 0, 0], "label": "above", "missing": false } ] }
+  ],
+  "walked": { "start": "<arriving>", "taken": ["<each counted move, one line each, wrong turns marked>"], "uncounted": ["<a move left out of the count, and why>"],
+              "intended": ["<the sealed path>"], "swept": ["<pages looked at after the journey>"] },
+  "comparison": null,
+  "notes": []
+}
+</script>
+
+<script>
+(() => {
+  const d = JSON.parse(document.getElementById('data').textContent);
+  const el = (tag, attrs = {}, ...kids) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) { if (v === null || v === undefined || v === '') continue; k === 'class' ? e.className = v : e.setAttribute(k, v); }
+    for (const kid of kids.flat(3)) { if (kid === null || kid === undefined || kid === '' || kid === false) continue; e.append(kid.nodeType ? kid : document.createTextNode(String(kid))); }
+    return e;
+  };
+  const badge = (t, extra) => el('span', { class: 'badge ' + String(t).replace(/[^A-Za-z]+/g, '-').replace(/-$/, '') + (extra ? ' ' + extra : '') }, t);
+  const code = t => el('code', {}, t);
+  const list = (items, tag = 'ul', attrs = {}) => el(tag, attrs, (items || []).map(i => el('li', {}, i)));
+  const findings = d.findings || [], screens = d.screens || [];
+  const byN = new Map(findings.map(f => [f.n, f]));
+  screens.forEach((s, i) => { s.id = 's' + (i + 1); });
+  const pinsOf = n => { const out = []; for (const s of screens) { const p = (s.pins || []).find(p => p.n === n); if (p) out.push([s, p]); } return out; };
+  const shown = s => Math.min(s.width, s.viewport || s.width);            // never draw a screenshot larger than it is
+  const place = (x, y, w, h, W, H) => `left:${x / W * 100}%;top:${y / H * 100}%;width:${w / W * 100}%;height:${h / H * 100}%`;
+  const avail = Math.min(820, document.documentElement.clientWidth - 76), narrow = avail < 500;
+  const at = vp => vp <= 480 ? `on a phone (${vp} px wide)` : vp <= 900 ? `on a tablet (${vp} px wide)` : `on a computer (${vp} px wide)`;
+  const crop = (sc, p, note = true) => {                                  // a close-up of one box, cut from its screenshot
+    const [x, y, bw, bh] = p.box, k = shown(sc) / sc.width;
+    const cw = Math.min(sc.width, Math.max(bw + 2 * (narrow ? 12 : Math.max(60, bw * 0.5)), Math.min(460, avail) / k));
+    const ch = Math.min(sc.height, Math.max(bh + 2 * Math.max(50, bh * 0.8), 170 / k));
+    const cx = Math.max(0, Math.min(sc.width - cw, x + bw / 2 - cw / 2)), cy = Math.max(0, Math.min(sc.height - ch, y + bh / 2 - ch / 2));
+    return [el('a', { class: 'shot crop', href: '#' + sc.id, style: `aspect-ratio:${cw}/${ch};max-width:${Math.round(cw * k)}px` },
+      el('img', { src: sc.image, alt: 'Finding ' + p.n + ' on the screen', style: `width:${sc.width / cw * 100}%;left:${-cx / cw * 100}%;top:${-cy / ch * 100}%` }),
+      el('span', { class: 'pin' + (p.missing ? ' missing' : ''), style: place(x - cx, y - cy, bw, bh, cw, ch) })),
+      note ? el('p', { class: 'caption' }, el('a', { href: '#' + sc.id }, sc.title), sc.viewport ? ', ' + at(sc.viewport) : '', '. ',
+        p.missing ? 'The dashed box is this report\'s mark for where it should be. ' : '', 'Select the picture to see the whole screen.') : null];
+  };
+  const clip = (src, lines) => src ? [
+    el('video', { controls: 'controls', playsinline: 'playsinline', preload: 'metadata', src }),
+    (lines || []).length ? el('details', { class: 'transcript', open: narrow ? 'open' : '' }, el('summary', {}, 'What the clip says'), list(lines, 'ol')) : null,
+    el('p', { class: 'caption' }, 'A re-enactment made after the walk.')] : null;
+  const app = document.getElementById('app');
+  app.textContent = '';
+  const add = (...kids) => app.append(...kids.flat(3).filter(k => k !== null && k !== undefined && k !== '' && k !== false));
+  document.title = d.title;
+  const s = d.status || {}, c = d.comparison;
+  const serious = findings.some(f => /Blocker|Major/.test(f.severity));
+
+  // 1. Title, verdict, and what to fix first
+  add(el('h1', {}, d.title),
+    el('p', { class: 'meta' }, d.date ? d.date + ' · ' : '', d.baseUrl, ' · run ', code(d.run), ' · commit ', d.commit),
+    el('p', { class: 'jump' }, el('a', { href: '#fixfirst' }, 'Fix first'), el('a', { href: '#journey' }, 'The journey'), el('a', { href: '#found' }, 'Everything found'),
+      screens.length ? el('a', { href: '#screens' }, 'Screens') : null, c ? el('a', { href: '#compared' }, 'Since the last walk') : null));
+  const walkers = {
+    'isolated': 'A separate agent that had not seen the code.',
+    'not isolated': 'The agent that set up the walk, before it had read the code for these screens. No separate agent was available.',
+    'not isolated (author)': 'The agent that built these screens. It knows where everything is, so the count of wrong turns is weak evidence.' };
+  const lines = [...(d.caveats || []), c && c.headline ? c.headline : null].filter(Boolean);
+  add(el('section', { class: 'card verdict' },
+    d.journeys.length === 1 ? el('p', { class: 'muted', style: 'margin:0' }, 'Outcome: ', badge(d.journeys[0].outcome, d.journeys[0].outcome === 'Done' && serious ? 'catch' : '')) : null,
+    el('p', { class: 'say' }, d.verdict),
+    lines.length ? list(lines) : null,
+    s.status && s.status !== 'Complete' ? el('p', { class: 'warn' }, 'This walk is incomplete. ', (s.blocked || []).join('; ')) : null,
+    s.walker && s.walker !== 'isolated' ? el('p', { class: 'warn' }, 'Walked by: ', walkers[s.walker] || s.walker) : null));
+
+  let first = (d.fixFirst || []).map(x => typeof x === 'object' ? { f: byN.get(x.n), why: x.why } : { f: byN.get(x) }).filter(x => x.f);
+  if (!first.length) first = findings.filter(f => /Blocker|Major/.test(f.severity)).slice(0, 3).map(f => ({ f }));
+  if (!first.length) first = findings.slice(0, 1).map(f => ({ f }));
+  add(el('section', { class: 'card fixfirst', id: 'fixfirst' }, el('h2', {}, 'Fix first'),
+    first.length ? el('ul', {}, first.map(({ f, why }, i) => el('li', {}, el('a', { class: 'n', href: '#f' + f.n }, f.n), el('div', { style: 'min-width:0;flex:1' },
+      el('a', { class: 'what', href: '#f' + f.n }, f.title), ' ', badge(f.severity), el('br'), f.fix, ' ', code(f.source),
+      why ? [el('br'), el('span', { class: 'muted' }, why)] : null,
+      i === 0 && pinsOf(f.n).length ? crop(...pinsOf(f.n)[0], false) : null))))
+      : el('p', {}, 'Nothing to fix was found.'),
+    findings.length ? el('p', { class: 'next' }, 'Next: an agent can make these fixes from report.md, which is in the same folder as this page and has every finding in full. Walk again afterwards to see what changed.') : null));
+
+  // 2. The journey
+  const w = d.walked || {};
+  const taken = () => [w.start ? el('p', { class: 'muted', style: 'margin:0 0 4px' }, 'Start: ', w.start) : null, list(w.taken, 'ol'),
+    (w.uncounted || []).length ? [el('p', { class: 'muted', style: 'margin:0 0 4px' }, 'Not counted:'), list(w.uncounted)] : null];
+  d.journeys.forEach((j, i) => {
+    const stat = (value, label) => el('div', { class: 'stat' }, el('b', {}, value), el('span', {}, label));
+    add(el('h2', { id: i ? '' : 'journey' }, d.journeys.length > 1 ? 'The journey: ' + j.journey : 'The journey'),
+      el('p', {}, j.persona), j.goal ? el('blockquote', {}, j.goal) : null,
+      j.givesUpWhen ? el('p', { class: 'muted' }, 'They give up when: ', j.givesUpWhen) : null,
+      j.state ? el('p', { class: 'muted' }, 'Started as ', j.state, '.') : null,
+      d.journeys.length > 1 ? el('p', {}, badge(j.outcome)) : null,
+      el('div', { class: 'stats' },
+        stat(j.moves, `moves; the designer's path is ${j.intended}`), stat(j.offPath, j.offPath === 1 ? 'wrong turn' : 'wrong turns'),
+        stat(j.deadEnds, j.deadEnds === 1 ? 'dead end' : 'dead ends'), stat(j.screens, j.screens === 1 ? 'page seen' : 'pages seen'),
+        j.requiredFields ? stat(j.requiredFields, j.requiredFields === 1 ? 'field they had to fill' : 'fields they had to fill') : null),
+      el('p', { class: 'muted' }, 'A move is a click, a submitted form or a change of page. A wrong turn is a move that is not on the designer\'s path. A dead end is a move that did nothing or had to be undone.'),
+      (j.offPathWhat || []).length ? [el('p', {}, 'Wrong turns:'), list(j.offPathWhat)] : null,
+      (j.deadEndsWhat || []).length ? [el('p', {}, 'Dead ends:'), list(j.deadEndsWhat)] : null,
+      (j.untested || []).length ? [el('p', {}, 'Could not be tested in this browser. Check by hand:'), list(j.untested)] : null,
+      j.wentWell ? el('p', {}, 'What worked: ', j.wentWell) : null,
+      j.note ? el('p', {}, j.note) : null,
+      d.journeys.length === 1 ? el('div', { class: 'cols' },
+        (w.taken || []).length ? el('div', {}, el('h3', {}, 'The path taken'), taken()) : null,
+        (w.intended || []).length ? el('div', {}, el('h3', {}, 'The path the designer intended'), list(w.intended, 'ol')) : null) : null,
+      j.reel ? [el('h3', {}, 'The journey, narrated'), clip(j.reel, j.transcript)] : null);
+  });
+
+  // 3. Findings: an index, then a card each
+  const counts = {};
+  for (const f of findings) counts[f.severity] = (counts[f.severity] || 0) + 1;
+  const varied = new Set(findings.map(f => f.compared || '')).size > 1;   // when every finding says the same, say it once, in the comparison
+  const foundAs = { journey: 'Met on the journey', sweep: 'Seen while looking around after the journey', author: 'Added after the walk by the agent that wrote this report' };
+  add(el('h2', { id: 'found' }, 'Everything found'),
+    el('p', { class: 'muted' }, findings.length ? ['Blocker', 'Major', 'Minor', 'Polish'].filter(k => counts[k]).map(k => `${counts[k]} ${k}`).join(' · ') + '. Worst first.' : 'No problems were found.'));
+  if (findings.length > 3) add(el('ul', { class: 'index' }, findings.map(f => el('li', {},
+    el('a', { class: 'n', href: '#f' + f.n }, f.n), el('span', { class: 'sev ' + f.severity }, f.severity), el('a', { class: 't', href: '#f' + f.n }, f.title),
+    varied && f.compared ? el('span', { class: 'tag' }, f.compared) : null))));
+  for (const f of findings) {
+    const tags = [foundAs[f.found], varied && f.compared ? 'Since the last walk: ' + f.compared : null].filter(Boolean);
+    add(el('section', { class: 'card finding', id: 'f' + f.n },
+      el('h3', {}, el('span', { class: 'n' }, f.n), el('span', { class: 't' }, f.title), badge(f.severity)),
+      tags.length ? el('p', { class: 'tags' }, tags.join(' · ')) : null,
+      el('p', {}, f.observed),
+      pinsOf(f.n).slice(0, 2).map(([sc, p]) => crop(sc, p)),
+      el('dl', {},
+        el('dt', {}, 'Expected'), el('dd', {}, f.expected),
+        el('dt', {}, 'Smallest fix'), el('dd', {}, f.fix),
+        el('dt', {}, 'Source'), el('dd', {}, code(f.source)),
+        el('dt', {}, 'Where'), el('dd', {}, f.where, ', on ', f.screen, ' ', code(f.route),
+          (f.alsoOn || []).length ? ['. Also on ', f.alsoOn.join(', ')] : null,
+          (f.viewports || []).length ? `. Seen ${f.viewports.map(at).join(' and ')}.` : null),
+        f.severityWhy ? [el('dt', {}, 'Why ' + f.severity), el('dd', {}, f.severityWhy)] : null),
+      clip(f.clip, f.transcript)));
+  }
+
+  // 4. Reference, folded away: the screens, then what was looked at
+  const fold = (id, title, about, ...kids) => { const e = el('details', { class: 'fold', id }, el('summary', {}, title, about ? el('span', {}, about) : null), kids); add(e); return e; };
+  if (screens.length) fold('screens', 'Screen by screen', `${screens.length} screenshots, with a numbered box on every finding`, screens.map(sc => {
+    const pins = (sc.pins || []).map(p => {
+      const [x, y, bw, bh] = p.box, where = p.label && p.label !== 'above' ? p.label : (y / sc.height < 0.07 ? 'below' : '');
+      return el('div', { class: 'pin ' + where + (p.missing ? ' missing' : ''), style: place(x, y, bw, bh, sc.width, sc.height) },
+        el('a', { href: '#f' + p.n, class: 'n', title: (byN.get(p.n) || {}).title || 'Finding ' + p.n }, p.n));
+    });
+    const img = el('img', { src: sc.image, alt: sc.title });
+    return [el('h3', { id: sc.id }, sc.title, ' ', code(sc.route), sc.viewport ? el('span', { class: 'muted' }, ' ' + at(sc.viewport)) : null),
+      el('ul', {},
+        sc.hereTo ? el('li', {}, 'Here to: ', sc.hereTo) : null,
+        sc.seesFirst ? el('li', {}, 'Sees first: ', sc.seesFirst) : null,
+        sc.looks && sc.looks !== 'finished' ? el('li', {}, 'Looks: ', sc.looks) : null,
+        sc.checks ? el('li', {}, 'Checks: ', sc.checks) : null),
+      el('div', { class: 'shot', style: `aspect-ratio:${sc.width}/${sc.height};max-width:${shown(sc)}px` },
+        /^data:/.test(sc.image) ? img : el('a', { href: sc.image, target: '_blank', title: 'Open the picture at full size' }, img), pins),
+      sc.note ? el('p', { class: 'caption' }, sc.note) : null,
+      (sc.pins || []).length ? el('ul', { class: 'onshot' }, sc.pins.map(p => el('li', {},
+        el('a', { class: 'n', href: '#f' + p.n }, p.n), el('a', { href: '#f' + p.n }, (byN.get(p.n) || {}).title || 'Finding ' + p.n)))) : null];
+  }));
+  fold('run', 'How it was run', 'who walked it, what else was looked at, what was not checked',
+    d.journeys.length > 1 && (w.taken || []).length ? [el('h3', {}, 'The path taken'), taken()] : null,
+    (w.swept || []).length ? [el('h3', {}, 'Also looked at after the journey'), list(w.swept)] : null,
+    el('h3', {}, 'The walk'),
+    el('ul', {},
+      el('li', {}, 'Walked by: ', walkers[s.walker] || s.walker),
+      s.startingState ? el('li', {}, 'Started from: ', s.startingState) : null,
+      el('li', {}, 'Not checked: ', (s.notChecked || []).length ? list(s.notChecked) : 'nothing was left out'),
+      (s.blocked || []).length ? el('li', {}, 'Could not be reached: ', list(s.blocked)) : null));
+
+  // 5. Compared with the walk before
+  if (c) {
+    const tally = {};
+    for (const f of findings) if (f.compared) tally[f.compared] = (tally[f.compared] || 0) + 1;
+    add(el('h2', { id: 'compared' }, 'Since the last walk'),
+      el('p', { class: 'muted' }, 'The last walk was ', c.againstDate ? 'on ' + c.againstDate + ', ' : '', 'run ', code(c.against), '.'),
+      c.headline ? el('p', {}, el('strong', {}, c.headline)) : null, c.summary ? el('p', {}, c.summary) : null, c.trust ? el('p', {}, c.trust) : null);
+    const rows = c.counts || [], changed = rows.filter(r => String(r.a) !== String(r.b)), same = rows.filter(r => String(r.a) === String(r.b));
+    if (changed.length) add(el('div', { class: 'scroll' }, el('table', {},
+      el('thead', {}, el('tr', {}, ['', 'Before', 'Now', 'Change'].map(h => el('th', {}, h)))),
+      el('tbody', {}, changed.map(r => el('tr', {}, [r.name, r.a, r.b, r.diff].map(v => el('td', {}, v))))))));
+    if (same.length) add(el('p', { class: 'muted', style: 'margin-top:10px' }, 'Unchanged: ', same.map(r => `${r.name} ${r.a}`).join(' · ')));
+    if (Object.keys(tally).length) add(el('p', {}, 'Of the findings above: ', Object.entries(tally).map(([k, v]) => `${v} ${k}`).join(' · '), varied ? '. Each one says which.' : '.'));
+    const lists = [
+      ['Fixed', 'fixed', ''], ['Could not be checked again', 'notRechecked', 'This walk did not reach these screens.'],
+      ['More or less serious than before', 'severityChanged', ''],
+      ['Seen last time, not this time', 'notSeenThisTime', 'These screens did not change, so these are probably still there. Two walks never notice exactly the same things.']];
+    for (const [label, key, about] of lists) {
+      const items = c[key] || [];
+      if (items.length) add(el('h3', {}, `${label} (${items.length})`), about ? el('p', { class: 'muted' }, about) : null, list(items));
+    }
+    for (const p of c.pairs || []) add(el('h3', {}, p.title), el('div', { class: 'cols' },
+      el('figure', { style: 'margin:0' }, el('div', { class: 'shot' }, el('img', { src: p.before, alt: 'Before' })), el('figcaption', { class: 'caption' }, 'Before')),
+      el('figure', { style: 'margin:0' }, el('div', { class: 'shot' }, el('img', { src: p.after, alt: 'Now' })), el('figcaption', { class: 'caption' }, 'Now'))));
+  }
+
+  add(el('footer', {}, (d.notes || []).map(n => el('p', {}, n)),
+    el('p', {}, 'Screenshots and clips show the app as it was during the walk, including any data on screen. Check them before sharing this report.')));
+
+  // A link to something inside a folded section opens the section first.
+  const reveal = () => {
+    const t = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (!t) return;
+    const box = t.closest('details.fold');
+    if (box && !box.open) { box.open = true; t.scrollIntoView(); }
+  };
+  addEventListener('hashchange', reveal); reveal();
+  addEventListener('beforeprint', () => document.querySelectorAll('details').forEach(x => { x.open = true; }));
+})();
+</script>
+</body>
+</html>

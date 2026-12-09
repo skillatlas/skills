@@ -1,0 +1,25 @@
+{
+  "baseUrl": "http://localhost:3000",
+  "start": "",
+  "hooks": {
+    "health": "",
+    "signIn": "",
+    "seed": "",
+    "changedRoutes": ""
+  },
+  "states": {
+    "empty": "A new account with nothing in it",
+    "populated": "An account that has been in use: describe what it holds"
+  },
+  "productTerms": [],
+  "allowlist": {
+    "console": [],
+    "network": [],
+    "ui": []
+  },
+  "hasDarkMode": false,
+  "connector": {
+    "listTools": "",
+    "callTool": ""
+  }
+}
