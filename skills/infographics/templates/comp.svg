@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 2000" class="wire">
+<!--
+  Infographic comp. One file, three renders:
+    node scripts/rasterize.mjs comp.svg wire.png   (theme wire)  grey wireframe for the model to style
+    node scripts/rasterize.mjs comp.svg comp.png   (theme comp)  finished flat design for the model to finish
+    node scripts/rasterize.mjs comp.svg text.png   (theme text)  type only, on transparent, for live-text handover
+  Replace the copy, the tokens and the layout. Keep the class names: the themes and the prompts rely on them.
+-->
+<style>
+/* 1. Brand tokens. Edit these. */
+svg{
+  --font:'Helvetica Neue',Arial,sans-serif;  /* the typeface the final graphic should use */
+  --bg:#F4EFE6; --ink:#16302B; --mute:#5C6F68; --accent:#D9642B;
+  --panel:#FFFFFF; --tint:#E9F0EC; --rule:#D8CFBC;
+}
+
+/* 2. Roles. Sizes and weights are the same in every theme, so text wraps the same way. */
+div{box-sizing:border-box;margin:0;font-family:var(--font);color:var(--ink)}
+.h1{font-size:112px;font-weight:800;line-height:1.04;letter-spacing:-0.02em}
+.h2{font-size:44px;font-weight:500;margin-top:18px;color:var(--mute)}
+.t{font-size:50px;font-weight:700;line-height:1.1}
+.d{font-size:36px;font-weight:400;line-height:1.2;margin-top:8px;color:var(--mute)}
+.num{font-weight:800}
+.center{text-align:center}.right{text-align:right}.accent{color:var(--accent)}
+.bg{fill:var(--bg)}
+.panel{fill:var(--panel)}.tint{fill:var(--tint)}
+.rule{fill:none;stroke:var(--rule);stroke-width:3}
+.lead{fill:none;stroke:var(--ink);stroke-width:4}.dot{fill:var(--accent)}
+.bar{fill:var(--accent)}.bar.alt{fill:var(--mute)}
+.onbar{color:#FFFFFF}  /* a value printed inside a bar */
+.series{fill:none;stroke:var(--accent);stroke-width:8;stroke-linejoin:round;stroke-linecap:round}
+.series.alt{stroke:var(--mute);stroke-dasharray:18 14}
+/* Placeholder: a crossed grey shape the model replaces with an icon, illustration or photo. */
+.ph rect,.ph circle,.ph path{fill:#E3E3E3;stroke:#9A9A9A;stroke-width:3}
+.ph line{stroke:#9A9A9A;stroke-width:3}
+
+/* 3. Themes, chosen by the class on the root element or by the theme option of rasterize.mjs. */
+.wire{--bg:#FFFFFF;--ink:#222222;--mute:#555555;--accent:#444444;--panel:#F3F3F3;--tint:#EAEAEA;--rule:#BDBDBD}
+.wire .panel,.wire .tint{stroke:#BDBDBD;stroke-width:3}
+.wire .bar.alt{fill:#A8A8A8}.wire .series.alt{stroke:#A8A8A8}  /* keep two series distinguishable in grey */
+.text *{visibility:hidden}
+.text foreignObject,.text foreignObject *{visibility:visible}
+</style>
+
+<rect class="bg" width="2000" height="2000"/>
+
+<!-- Headline -->
+<foreignObject x="120" y="80" width="1760" height="300">
+  <div xmlns="http://www.w3.org/1999/xhtml" class="h1 center">Cold for 24 hours. Hot for 12.</div>
+  <div xmlns="http://www.w3.org/1999/xhtml" class="h2 center">ALDER 750 Insulated Bottle</div>
+</foreignObject>
+
+<!-- Product. When you have a cut-out, replace this group with:
+     <image class="product" href="product.png" x="840" y="400" width="320" height="1330" preserveAspectRatio="xMidYMid meet"/>
+     and size the box to the cut-out's own aspect ratio. -->
+<g class="ph" id="product">
+  <rect x="840" y="400" width="320" height="1330" rx="36"/>
+  <line x1="840" y1="400" x2="1160" y2="1730"/><line x1="1160" y1="400" x2="840" y2="1730"/>
+</g>
+
+<!-- Leader lines: each ends in a dot on the part of the product its callout names -->
+<path class="lead" d="M650 560 H760 L885 640"/><circle class="dot" cx="885" cy="640" r="14"/>
+<path class="lead" d="M1350 760 H1260 L1140 860"/><circle class="dot" cx="1140" cy="860" r="14"/>
+<path class="lead" d="M650 1040 H860"/><circle class="dot" cx="860" cy="1040" r="14"/>
+<path class="lead" d="M1350 1280 H1140"/><circle class="dot" cx="1140" cy="1280" r="14"/>
+<path class="lead" d="M650 1520 H740 L865 1700"/><circle class="dot" cx="865" cy="1700" r="14"/>
+
+<!-- Callouts: icon placeholder, title, description -->
+<g class="ph" id="icon-1"><circle cx="575" cy="470" r="62"/><line x1="531" y1="426" x2="619" y2="514"/><line x1="619" y1="426" x2="531" y2="514"/></g>
+<foreignObject x="90" y="545" width="550" height="230">
+  <div xmlns="http://www.w3.org/1999/xhtml" class="t right">Leak-proof twist cap</div>
+  <div xmlns="http://www.w3.org/1999/xhtml" class="d right">Seals in a quarter turn</div>
+</foreignObject>
+
+<g class="ph" id="icon-2"><circle cx="1425" cy="670" r="62"/><line x1="1381" y1="626" x2="1469" y2="714"/><line x1="1469" y1="626" x2="1381" y2="714"/></g>
+<foreignObject x="1360" y="745" width="560" height="260">
+  <div xmlns="http://www.w3.org/1999/xhtml" class="t">Double-wall vacuum insulation</div>
+  <div xmlns="http://www.w3.org/1999/xhtml" class="d">No condensation, ever</div>
+</foreignObject>
+
+<g class="ph" id="icon-3"><circle cx="575" cy="950" r="62"/><line x1="531" y1="906" x2="619" y2="994"/><line x1="619" y1="906" x2="531" y2="994"/></g>
+<foreignObject x="90" y="1025" width="550" height="230">
+  <div xmlns="http://www.w3.org/1999/xhtml" class="t right">18/8 stainless steel</div>
+  <div xmlns="http://www.w3.org/1999/xhtml" class="d right">No metallic aftertaste</div>
+</foreignObject>
+
+<g class="ph" id="icon-4"><circle cx="1425" cy="1190" r="62"/><line x1="1381" y1="1146" x2="1469" y2="1234"/><line x1="1469" y1="1146" x2="1381" y2="1234"/></g>
+<foreignObject x="1360" y="1265" width="560" height="230">
+  <div xmlns="http://www.w3.org/1999/xhtml" class="t">Powder-coat grip finish</div>
+  <div xmlns="http://www.w3.org/1999/xhtml" class="d">Stays put in wet hands</div>
+</foreignObject>
+
+<g class="ph" id="icon-5"><circle cx="575" cy="1430" r="62"/><line x1="531" y1="1386" x2="619" y2="1474"/><line x1="619" y1="1386" x2="531" y2="1474"/></g>
+<foreignObject x="90" y="1505" width="550" height="230">
+  <div xmlns="http://www.w3.org/1999/xhtml" class="t right">Fits standard cup holders</div>
+  <div xmlns="http://www.w3.org/1999/xhtml" class="d right">7.3 cm base</div>
+</foreignObject>
+
+<!-- Badges -->
+<rect class="panel" x="230" y="1800" width="480" height="110" rx="55"/>
+<rect class="panel" x="760" y="1800" width="480" height="110" rx="55"/>
+<rect class="panel" x="1290" y="1800" width="480" height="110" rx="55"/>
+<foreignObject x="230" y="1826" width="480" height="70"><div xmlns="http://www.w3.org/1999/xhtml" class="t center" style="font-size:44px">BPA-free</div></foreignObject>
+<foreignObject x="760" y="1826" width="480" height="70"><div xmlns="http://www.w3.org/1999/xhtml" class="t center" style="font-size:44px">750 ml / 25 oz</div></foreignObject>
+<foreignObject x="1290" y="1826" width="480" height="70"><div xmlns="http://www.w3.org/1999/xhtml" class="t center" style="font-size:44px">Lifetime warranty</div></foreignObject>
+</svg>
